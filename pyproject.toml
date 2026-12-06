@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imagine-asset-forge"
+version = "1.0.0"
+description = "Game asset generator and PBR/alpha processor built around xAI Grok Imagine 2.0 (Roblox, Godot, Unity)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "rm-rf-enjoyer163" }
+]
+keywords = ["xai", "grok", "grok-imagine", "gamedev", "roblox", "godot", "unity", "pbr", "textures", "sprites"]
+dependencies = [
+  "pillow>=10.0.0",
+  "numpy>=1.26.0",
+]
+
+[project.urls]
+Homepage = "https://rm-rf-enjoyer163.github.io/imagine-asset-forge/"
+Repository = "https://github.com/rm-rf-enjoyer163/imagine-asset-forge"
+Issues = "https://github.com/rm-rf-enjoyer163/imagine-asset-forge/issues"
+
+[project.scripts]
+imagine-forge = "imagine_asset_forge.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
