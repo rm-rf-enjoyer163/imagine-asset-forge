@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>imagine-asset-forge — Grok Imagine 2.0 Game Asset Studio</title>
+<style>
+  :root {
+    --bg: #040405;
+    --panel: #0B0B0D;
+    --panel-2: #121215;
+    --border: rgba(255, 255, 255, 0.11);
+    --border-bright: rgba(255, 255, 255, 0.28);
+    --text: #FFFFFF;
+    --text-soft: #E4E4E7;
+    --text-dim: #A1A1AA;
+    --text-muted: #71717A;
+    --font-sans: 'Segoe UI Variable Display', 'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Arial, sans-serif;
+    --font-mono: 'Cascadia Code', 'JetBrains Mono', 'Consolas', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 50% -10%, rgba(255,255,255,0.075), transparent 52%),
+      radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px);
+    background-size: 100% 100%, 32px 32px;
+  }
+
+  /* Top Header */
+  header {
+    height: 64px;
+    padding: 0 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(5, 5, 6, 0.86);
+    backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+  }
+
+  .header-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-link {
+    text-decoration: none;
+    color: var(--text-soft);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .btn-link:hover {
+    border-color: var(--border-bright);
+    background: rgba(255,255,255,0.08);
+  }
+  .btn-link.primary {
+    background: #FFFFFF;
+    color: #050506;
+    border-color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  /* Main Studio Workspace */
+  main {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 24px 28px 40px;
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top-color: rgba(255,255,255,0.2);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .panel-section {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel-section:last-child { border-bottom: none; }
+
+  .sec-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  .sec-title span:last-child {
+    color: var(--text-dim);
+    letter-spacing: 0.04em;
+  }
+
+  /* Presets Grid */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .preset-btn {
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover { border-color: var(--border-bright); }
+  .preset-btn.active {
+    background: #FFFFFF;
+    color: #050506;
+    border-color: #FFFFFF;
+  }
+  .preset-btn strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .preset-btn small {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    opacity: 0.72;
+  }
+
+  /* Inputs & Samples */
+  label.field-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  input[type="text"], input[type="password"], select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #060608;
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    outline: none;
+  }
+  input[type="text"]:focus, input[type="password"]:focus, select:focus {
+    border-color: rgba(255,255,255,0.45);
+  }
+
+  .sample-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .chip-btn {
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text-soft);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .chip-btn:hover { border-color: var(--border-bright); }
+  .chip-btn.active {
+    background: #FFFFFF;
+    color: #050506;
+    border-color: #FFFFFF;
+    font-weight: 700;
+  }
+
+  .drop-zone {
+    border: 1px dashed rgba(255,255,255,0.22);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    cursor: pointer;
+    background: rgba(255,255,255,0.02);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: #FFFFFF;
+    background: rgba(255,255,255,0.06);
+    color: #FFFFFF;
+  }
+
+  /* Toggles & Sliders */
+  .control-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .control-row label {
+    font-size: 13px;
+    color: var(--text-soft);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+  }
+  .control-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #FFFFFF;
+    cursor: pointer;
+  }
+  .slider-group {
+    margin-bottom: 12px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+  }
+  .slider-head strong { color: #FFFFFF; }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: #FFFFFF;
+    cursor: pointer;
+  }
+
+  /* Right Stage */
+  .stage-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .stage-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .view-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 12px;
+    background: #060608;
+    border: 1px solid var(--border);
+  }
+
+  .view-tab {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .view-tab:hover { color: #FFFFFF; }
+  .view-tab.active {
+    background: #FFFFFF;
+    color: #050506;
+  }
+
+  .export-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-bright);
+    background: var(--panel-2);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .action-btn:hover { background: rgba(255,255,255,0.12); }
+  .action-btn.solid {
+    background: #FFFFFF;
+    color: #050506;
+    border-color: #FFFFFF;
+  }
+  .action-btn.solid:hover { opacity: 0.9; }
+
+  .canvas-frame {
+    position: relative;
+    height: 540px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background-color: #08080A;
+    background-image:
+      linear-gradient(45deg, #131317 25%, transparent 25%),
+      linear-gradient(-45deg, #131317 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #131317 75%),
+      linear-gradient(-45deg, transparent 75%, #131317 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+
+  #preview-canvas {
+    max-width: 488px;
+    max-height: 488px;
+    width: auto;
+    height: auto;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.16);
+    box-shadow: 0 28px 80px rgba(0,0,0,0.8);
+    image-rendering: auto;
+  }
+
+  .stage-hud {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    background: #070709;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-dim);
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .hud-metrics {
+    display: flex;
+    gap: 18px;
+  }
+  .hud-metrics strong { color: #FFFFFF; }
+
+  /* Compiled Prompt + CLI Card */
+  .code-panel {
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .code-block-box {
+    background: #050507;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-soft);
+    white-space: pre-wrap;
+    word-break: break-word;
+    min-height: 92px;
+  }
+
+  .status-line {
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-dim);
+  }
+
+  @media (max-width: 1080px) {
+    main { grid-template-columns: 1fr; }
+    .code-panel { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" width="15" height="15">
+        <path d="M 6 18 L 18 6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="17" cy="17" r="2" fill="#FFFFFF"/>
+      </svg>
+    </span>
+    <span>imagine-asset-forge</span>
+    <span class="brand-badge">GROK IMAGINE 2.0 · PBR &amp; ALPHA</span>
+  </div>
+  <div class="header-links">
+    <a class="btn-link" href="https://github.com/rm-rf-enjoyer163/imagine-asset-forge#readme" target="_blank" rel="noreferrer">CLI Docs</a>
+    <a class="btn-link primary" href="https://github.com/rm-rf-enjoyer163/imagine-asset-forge" target="_blank" rel="noreferrer">GitHub ↗</a>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT CONTROL RAIL -->
+  <aside class="panel">
+    <div class="panel-section">
+      <div class="sec-title"><span>1. Engine Preset</span><span id="preset-engine">Roblox / Unity / Godot</span></div>
+      <div class="preset-grid" id="preset-grid">
+        <button class="preset-btn active" data-preset="roblox-icon">
+          <strong>UI / Game Icon</strong>
+          <small>Alpha Cutout · 512px</small>
+        </button>
+        <button class="preset-btn" data-preset="seamless-texture">
+          <strong>Seamless PBR</strong>
+          <small>Tile + Normal + Rough</small>
+        </button>
+        <button class="preset-btn" data-preset="pixel-sprite">
+          <strong>Pixel Sprite</strong>
+          <small>Cutout · 64px Quant</small>
+        </button>
+        <button class="preset-btn" data-preset="decal">
+          <strong>Decal / Badge</strong>
+          <small>Sticker Cutout · 512px</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="sec-title"><span>2. Asset Source</span><span>Instant Demo or Local</span></div>
+      <div class="sample-row">
+        <button class="chip-btn active" data-sample="sword">Relic Blade</button>
+        <button class="chip-btn" data-sample="basalt">Basalt Tile</button>
+        <button class="chip-btn" data-sample="visor">Cyber Emblem</button>
+      </div>
+      <div class="drop-zone" id="drop-zone">
+        Drop any PNG/JPG here (or click to upload Grok Imagine output)
+        <input type="file" id="file-input" accept="image/*" hidden />
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="sec-title"><span>3. Grok Imagine 2.0 Prompt</span><span>grok-imagine-image-2.0</span></div>
+      <label class="field-label" for="subject-input">Asset Subject</label>
+      <input type="text" id="subject-input" value="obsidian relic battle blade with white runic glow" />
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <input type="password" id="api-key-input" placeholder="Optional XAI_API_KEY (BYOK local only)" />
+        <button class="action-btn solid" id="gen-btn" style="white-space:nowrap;">Generate</button>
+      </div>
+      <div class="status-line" id="api-status">Ready — interactive local processing active (no key required).</div>
+    </div>
+
+    <div class="panel-section">
+      <div class="sec-title"><span>4. Live Pixel Pipeline</span><span>Real-Time Canvas</span></div>
+
+      <div class="control-row">
+        <label><input type="checkbox" id="opt-bg" checked /> Floodfill Alpha Cutout</label>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">border-seeded</span>
+      </div>
+      <div class="slider-group">
+        <div class="slider-head"><span>Cutout Tolerance</span><strong id="val-tol">36</strong></div>
+        <input type="range" id="sl-tol" min="5" max="110" value="36" />
+      </div>
+      <div class="slider-group">
+        <div class="slider-head"><span>Edge Feather</span><strong id="val-feather">14</strong></div>
+        <input type="range" id="sl-feather" min="0" max="40" value="14" />
+      </div>
+
+      <div class="control-row" style="margin-top:14px;">
+        <label><input type="checkbox" id="opt-seamless" /> Auto-Fix Seamless Seams</label>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">cosine shift</span>
+      </div>
+      <div class="slider-group">
+        <div class="slider-head"><span>Normal Map Strength</span><strong id="val-norm">2.6</strong></div>
+        <input type="range" id="sl-norm" min="0.5" max="6.0" step="0.1" value="2.6" />
+      </div>
+
+      <div class="control-row" style="margin-top:14px;">
+        <label><input type="checkbox" id="opt-pixel" /> Pixel Art Quantize (64px)</label>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">nearest + hard α</span>
+      </div>
+      <div class="slider-group">
+        <div class="slider-head"><span>Palette Levels</span><strong id="val-colors">6</strong></div>
+        <input type="range" id="sl-colors" min="3" max="16" value="6" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT LIVE PREVIEW + EXPORT STAGE -->
+  <section class="stage-wrap">
+    <div class="panel">
+      <div class="stage-top">
+        <div class="view-tabs" id="view-tabs">
+          <button class="view-tab active" data-view="processed">Processed</button>
+          <button class="view-tab" data-view="tile3x3">3×3 Tile</button>
+          <button class="view-tab" data-view="normal">Normal Map</button>
+          <button class="view-tab" data-view="roughness">Roughness</button>
+          <button class="view-tab" data-view="original">Original</button>
+        </div>
+        <div class="export-bar">
+          <button class="action-btn solid" id="dl-main">Export Albedo PNG</button>
+          <button class="action-btn" id="dl-normal">Normal PNG</button>
+          <button class="action-btn" id="dl-rough">Roughness PNG</button>
+        </div>
+      </div>
+
+      <div class="canvas-frame">
+        <canvas id="preview-canvas" width="512" height="512"></canvas>
+      </div>
+
+      <div class="stage-hud">
+        <div class="hud-metrics">
+          <span>Output: <strong id="hud-size">512×512</strong></span>
+          <span>Transparency: <strong id="hud-alpha">0%</strong></span>
+          <span>Border Seam Δ: <strong id="hud-seam">—</strong></span>
+        </div>
+        <span id="hud-mode">Mode: Processed Albedo / Cutout</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="code-panel">
+        <div>
+          <div class="sec-title">
+            <span>Compiled Grok Imagine 2.0 Prompt</span>
+            <button class="action-btn" id="copy-prompt" style="padding:4px 10px;font-size:11px;">Copy</button>
+          </div>
+          <div class="code-block-box" id="compiled-prompt"></div>
+        </div>
+        <div>
+          <div class="sec-title">
+            <span>CLI One-Liner (imagine-forge)</span>
+            <button class="action-btn" id="copy-cli" style="padding:4px 10px;font-size:11px;">Copy</button>
+          </div>
+          <div class="code-block-box" id="compiled-cli"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const PRESET_DEFS = {
+    "roblox-icon": {
+      engine: "Roblox / Unity / Godot",
+      prefix: "Single centered game inventory icon of",
+      suffix: ", crisp readable silhouette, bold clean shading, isolated on a uniform solid flat white studio background, no cast floor shadow, no text",
+      bg: true, seamless: false, pixel: false, view: "processed", sample: "sword",
+      subject: "obsidian relic battle blade with white runic glow",
+      sizes: "512,256,128",
+    },
+    "seamless-texture": {
+      engine: "Roblox SurfaceAppearance / Godot / Unity",
+      prefix: "Seamless tileable top-down orthographic PBR albedo texture of",
+      suffix: ", completely flat even diffuse lighting, zero perspective distortion, no harsh directional shadows, consistent micro-detail across all edges",
+      bg: false, seamless: true, pixel: false, view: "tile3x3", sample: "basalt",
+      subject: "cracked volcanic basalt stone pavers with subtle dust",
+      sizes: "1024,512",
+    },
+    "pixel-sprite": {
+      engine: "Godot / GameMaker / Unity 2D",
+      prefix: "Crisp 2D pixel art game sprite of",
+      suffix: ", clear readable pixel clusters, dark outline, front-facing, centered on a pure flat white background, no anti-aliasing haze",
+      bg: true, seamless: false, pixel: true, view: "processed", sample: "visor",
+      subject: "retro monochrome tactical visor helmet emblem",
+      sizes: "64,128",
+    },
+    "decal": {
+      engine: "Roblox Decal / Unity / Godot",
+      prefix: "Clean vector-inspired game decal emblem of",
+      suffix: ", bold crisp edges, centered composition, isolated on a pure flat solid white background, no drop shadow, sticker-ready silhouette",
+      bg: true, seamless: false, pixel: false, view: "processed", sample: "visor",
+      subject: "minimalist orbital faction shield decal",
+      sizes: "512,256",
+    },
+  };
+
+  let currentPreset = "roblox-icon";
+  let currentView = "processed";
+  const SIZE = 512;
+
+  const srcCanvas = document.createElement("canvas");
+  srcCanvas.width = SIZE;
+  srcCanvas.height = SIZE;
+  const srcCtx = srcCanvas.getContext("2d", { willReadFrequently: true });
+
+  const procCanvas = document.createElement("canvas");
+  procCanvas.width = SIZE;
+  procCanvas.height = SIZE;
+  const procCtx = procCanvas.getContext("2d", { willReadFrequently: true });
+
+  const normCanvas = document.createElement("canvas");
+  normCanvas.width = SIZE;
+  normCanvas.height = SIZE;
+  const normCtx = normCanvas.getContext("2d", { willReadFrequently: true });
+
+  const roughCanvas = document.createElement("canvas");
+  roughCanvas.width = SIZE;
+  roughCanvas.height = SIZE;
+  const roughCtx = roughCanvas.getContext("2d", { willReadFrequently: true });
+
+  const previewCanvas = document.getElementById("preview-canvas");
+  const previewCtx = previewCanvas.getContext("2d");
+
+  const el = (id) => document.getElementById(id);
+
+  // ---------- Built-in Procedural Game Asset Samples (Zero External Images Required) ----------
+  function renderSample(kind) {
+    const c = srcCtx;
+    c.save();
+    c.clearRect(0, 0, SIZE, SIZE);
+
+    if (kind === "sword") {
+      // Pure flat white backdrop (tests border floodfill while keeping bright white blade core!)
+      c.fillStyle = "#FFFFFF";
+      c.fillRect(0, 0, SIZE, SIZE);
+
+      c.translate(SIZE / 2, SIZE / 2);
+      c.rotate(-Math.PI / 4);
+
+      // Blade outer silhouette
+      c.beginPath();
+      c.moveTo(0, -195);
+      c.lineTo(36, -125);
+      c.lineTo(28, 70);
+      c.lineTo(-28, 70);
+      c.lineTo(-36, -125);
+      c.closePath();
+      const bg = c.createLinearGradient(-36, 0, 36, 0);
+      bg.addColorStop(0, "#18181B");
+      bg.addColorStop(0.45, "#3F3F46");
+      bg.addColorStop(0.52, "#111113");
+      bg.addColorStop(1, "#27272A");
+      c.fillStyle = bg;
+      c.fill();
+      c.lineWidth = 4;
+      c.strokeStyle = "#09090B";
+      c.stroke();
+
+      // Bright PURE WHITE interior runic fuller (proves floodfill preserves interior white!)
+      c.beginPath();
+      c.moveTo(0, -148);
+      c.lineTo(8, -110);
+      c.lineTo(6, 38);
+      c.lineTo(-6, 38);
+      c.lineTo(-8, -110);
+      c.closePath();
+      c.fillStyle = "#FFFFFF";
+      c.fill();
+
+      // Crossguard
+      c.beginPath();
+      c.moveTo(-92, 62);
+      c.lineTo(92, 62);
+      c.lineTo(72, 92);
+      c.lineTo(-72, 92);
+      c.closePath();
+      c.fillStyle = "#18181B";
+      c.fill();
+      c.strokeStyle = "#52525B";
+      c.lineWidth = 3;
+      c.stroke();
+
+      // Gem inset (pure white)
+      c.beginPath();
+      c.arc(0, 77, 10, 0, Math.PI * 2);
+      c.fillStyle = "#FFFFFF";
+      c.fill();
+
+      // Grip + pommel
+      c.fillStyle = "#27272A";
+      c.fillRect(-14, 92, 28, 72);
+      c.strokeStyle = "#71717A";
+      for (let gy = 104; gy < 160; gy += 14) {
+        c.beginPath();
+        c.moveTo(-14, gy);
+        c.lineTo(14, gy + 6);
+        c.stroke();
+      }
+      c.beginPath();
+      c.arc(0, 178, 22, 0, Math.PI * 2);
+      c.fillStyle = "#18181B";
+      c.fill();
+      c.lineWidth = 3;
+      c.strokeStyle = "#A1A1AA";
+      c.stroke();
+    } else if (kind === "basalt") {
+      // Rich non-tileable procedural basalt rock blocks (clearly shows seam before/after!)
+      const img = c.createImageData(SIZE, SIZE);
+      const d = img.data;
+      const hash = (x, y) => {
+        const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+        return s - Math.floor(s);
+      };
+      const vnoise = (x, y) => {
+        const ix = Math.floor(x), iy = Math.floor(y);
+        const fx = x - ix, fy = y - iy;
+        const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+        const a = hash(ix, iy), b = hash(ix + 1, iy), c1 = hash(ix, iy + 1), d1 = hash(ix + 1, iy + 1);
+        return (a * (1 - ux) + b * ux) * (1 - uy) + (c1 * (1 - ux) + d1 * ux) * uy;
+      };
+      for (let y = 0; y < SIZE; y++) {
+        for (let x = 0; x < SIZE; x++) {
+          // Deliberate directional brightness ramp so border seam is obvious before Auto-Fix!
+          const ramp = (x / SIZE) * 55 + (y / SIZE) * 35;
+          const n =
+            vnoise(x * 0.025, y * 0.025) * 75 +
+            vnoise(x * 0.075, y * 0.075) * 34 +
+            vnoise(x * 0.22, y * 0.22) * 16;
+
+          // Stone paver mortar lines
+          const gx = (x + (Math.floor(y / 86) % 2) * 54) % 108;
+          const gy = y % 86;
+          const crack = gx < 6 || gy < 6 ? -52 : 0;
+          const bevel = (gx >= 6 && gx < 11) || (gy >= 6 && gy < 11) ? 20 : 0;
+
+          const v = Math.max(12, Math.min(238, Math.round(48 + ramp + n + crack + bevel)));
+          const idx = (y * SIZE + x) * 4;
+          d[idx] = v;
+          d[idx + 1] = v;
+          d[idx + 2] = Math.min(255, v + 4);
+          d[idx + 3] = 255;
+        }
+      }
+      c.putImageData(img, 0, 0);
+    } else {
+      // Tactical monochrome emblem / cyber visor on flat white
+      c.fillStyle = "#FFFFFF";
+      c.fillRect(0, 0, SIZE, SIZE);
+
+      // Outer hexagon shield
+      c.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI / 3) * i - Math.PI / 2;
+        const px = SIZE / 2 + Math.cos(ang) * 185;
+        const py = SIZE / 2 + Math.sin(ang) * 185;
+        if (i === 0) c.moveTo(px, py);
+        else c.lineTo(px, py);
+      }
+      c.closePath();
+      const grad = c.createLinearGradient(80, 80, 430, 430);
+      grad.addColorStop(0, "#27272A");
+      grad.addColorStop(0.5, "#09090B");
+      grad.addColorStop(1, "#18181B");
+      c.fillStyle = grad;
+      c.fill();
+      c.lineWidth = 10;
+      c.strokeStyle = "#111113";
+      c.stroke();
+
+      // Inner crisp white orbital ring + slash
+      c.beginPath();
+      c.arc(SIZE / 2, SIZE / 2, 108, 0, Math.PI * 2);
+      c.strokeStyle = "#FFFFFF";
+      c.lineWidth = 14;
+      c.stroke();
+
+      c.beginPath();
+      c.moveTo(188, 326);
+      c.lineTo(328, 186);
+      c.strokeStyle = "#FFFFFF";
+      c.lineWidth = 22;
+      c.lineCap = "round";
+      c.stroke();
+
+      c.beginPath();
+      c.arc(316, 316, 16, 0, Math.PI * 2);
+      c.fillStyle = "#FFFFFF";
+      c.fill();
+    }
+    c.restore();
+  }
+
+  // ---------- Real Client-Side Image Processing Algorithms ----------
+  function applyFloodfillCutout(imgData, tolerance, feather) {
+    const w = imgData.width, h = imgData.height;
+    const d = imgData.data;
+
+    // Sample corner average RGB
+    const corners = [0, w - 1, (h - 1) * w, (h - 1) * w + (w - 1)];
+    let br = 0, bg = 0, bb = 0;
+    for (const ci of corners) {
+      br += d[ci * 4]; bg += d[ci * 4 + 1]; bb += d[ci * 4 + 2];
+    }
+    br /= 4; bg /= 4; bb /= 4;
+
+    const hard = Math.max(1, tolerance);
+    const soft = hard + Math.max(0, feather);
+    const softSq = soft * soft;
+
+    const visited = new Uint8Array(w * h);
+    const distArr = new Float32Array(w * h);
+    const queue = new Int32Array(w * h);
+    let qHead = 0, qTail = 0;
+
+    const tryPush = (idx) => {
+      if (visited[idx]) return;
+      const p = idx * 4;
+      const dr = d[p] - br, dg = d[p + 1] - bg, db = d[p + 2] - bb;
+      const dsq = dr * dr + dg * dg + db * db;
+      if (dsq <= softSq) {
+        visited[idx] = 1;
+        distArr[idx] = Math.sqrt(dsq);
+        queue[qTail++] = idx;
+      }
+    };
+
+    for (let x = 0; x < w; x++) {
+      tryPush(x);
+      tryPush((h - 1) * w + x);
+    }
+    for (let y = 0; y < h; y++) {
+      tryPush(y * w);
+      tryPush(y * w + (w - 1));
+    }
+
+    while (qHead < qTail) {
+      const idx = queue[qHead++];
+      const x = idx % w;
+      const y = (idx - x) / w;
+      if (x > 0) tryPush(idx - 1);
+      if (x < w - 1) tryPush(idx + 1);
+      if (y > 0) tryPush(idx - w);
+      if (y < h - 1) tryPush(idx + w);
+    }
+
+    for (let i = 0; i < w * h; i++) {
+      if (!visited[i]) continue;
+      const p = i * 4;
+      const dist = distArr[i];
+      const ramp = feather > 0 ? Math.max(0, Math.min(1, (dist - hard) / feather)) : (dist > hard ? 1 : 0);
+      d[p + 3] = Math.round(d[p + 3] * ramp);
+    }
+  }
+
+  function applySeamlessBlend(imgData) {
+    const w = imgData.width, h = imgData.height;
+    const src = new Uint8ClampedArray(imgData.data);
+    const d = imgData.data;
+    const hw = w >> 1, hh = h >> 1;
+    const band = 0.26;
+
+    const wy = new Float32Array(h);
+    const wx = new Float32Array(w);
+    for (let y = 0; y < h; y++) {
+      const ny = (y / (h - 1)) * 2 - 1;
+      const v = Math.max(0, Math.min(1, (1 - Math.abs(ny)) / band));
+      wy[y] = 0.5 - 0.5 * Math.cos(Math.PI * v);
+    }
+    for (let x = 0; x < w; x++) {
+      const nx = (x / (w - 1)) * 2 - 1;
+      const v = Math.max(0, Math.min(1, (1 - Math.abs(nx)) / band));
+      wx[x] = 0.5 - 0.5 * Math.cos(Math.PI * v);
+    }
+
+    for (let y = 0; y < h; y++) {
+      const sy = (y + hh) % h;
+      for (let x = 0; x < w; x++) {
+        const sx = (x + hw) % w;
+        const m = wy[y] * wx[x];
+        const dstI = (y * w + x) * 4;
+        const shI = (sy * w + sx) * 4;
+        d[dstI] = Math.round(src[dstI] * m + src[shI] * (1 - m));
+        d[dstI + 1] = Math.round(src[dstI + 1] * m + src[shI + 1] * (1 - m));
+        d[dstI + 2] = Math.round(src[dstI + 2] * m + src[shI + 2] * (1 - m));
+      }
+    }
+  }
+
+  function applyPixelQuantize(canvas, levels) {
+    const small = document.createElement("canvas");
+    small.width = 64;
+    small.height = 64;
+    const sctx = small.getContext("2d", { willReadFrequently: true });
+    sctx.drawImage(canvas, 0, 0, 64, 64);
+
+    const img = sctx.getImageData(0, 0, 64, 64);
+    const d = img.data;
+    const step = 255 / Math.max(2, levels - 1);
+    for (let i = 0; i < d.length; i += 4) {
+      d[i] = Math.round(Math.round(d[i] / step) * step);
+      d[i + 1] = Math.round(Math.round(d[i + 1] / step) * step);
+      d[i + 2] = Math.round(Math.round(d[i + 2] / step) * step);
+      d[i + 3] = d[i + 3] >= 128 ? 255 : 0;
+    }
+    sctx.putImageData(img, 0, 0);
+
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(small, 0, 0, SIZE, SIZE);
+    ctx.imageSmoothingEnabled = true;
+  }
+
+  function computePBRMaps(albedoData, strength, tileable) {
+    const w = albedoData.width, h = albedoData.height;
+    const d = albedoData.data;
+    const gray = new Float32Array(w * h);
+    let sum = 0;
+    for (let i = 0; i < w * h; i++) {
+      const p = i * 4;
+      const lum = (0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]) / 255;
+      gray[i] = lum;
+      sum += lum;
+    }
+    const mean = sum / (w * h);
+
+    const normImg = normCtx.createImageData(w, h);
+    const roughImg = roughCtx.createImageData(w, h);
+    const nd = normImg.data;
+    const rd = roughImg.data;
+
+    const sample = (x, y) => {
+      if (tileable) {
+        x = (x + w) % w;
+        y = (y + h) % h;
+      } else {
+        x = Math.max(0, Math.min(w - 1, x));
+        y = Math.max(0, Math.min(h - 1, y));
+      }
+      return gray[y * w + x];
+    };
+
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const tl = sample(x - 1, y - 1), tc = sample(x, y - 1), tr = sample(x + 1, y - 1);
+        const ml = sample(x - 1, y),                             mr = sample(x + 1, y);
+        const bl = sample(x - 1, y + 1), bc = sample(x, y + 1), br = sample(x + 1, y + 1);
+
+        const gx = (tr + 2 * mr + br) - (tl + 2 * ml + bl);
+        const gy = (bl + 2 * bc + br) - (tl + 2 * tc + tr);
+
+        let nx = -gx * strength;
+        let ny = -gy * strength;
+        let nz = 1.0;
+        const inv = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) + 1e-8);
+        nx *= inv; ny *= inv; nz *= inv;
+
+        const idx = (y * w + x) * 4;
+        nd[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+        nd[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+        nd[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+        nd[idx + 3] = 255;
+
+        const rVal = Math.round(Math.max(0.08, Math.min(0.96, (gray[y * w + x] - mean) * 1.15 + 0.55)) * 255);
+        rd[idx] = rVal; rd[idx + 1] = rVal; rd[idx + 2] = rVal; rd[idx + 3] = 255;
+      }
+    }
+
+    normCtx.putImageData(normImg, 0, 0);
+    roughCtx.putImageData(roughImg, 0, 0);
+  }
+
+  function updatePromptAndCLI() {
+    const def = PRESET_DEFS[currentPreset];
+    const subj = (el("subject-input").value.trim() || "game asset").replace(/\.$/, "");
+    const full = `${def.prefix} ${subj}${def.suffix}`;
+    el("compiled-prompt").textContent = full;
+
+    const flags = [];
+    if (el("opt-seamless").checked && !def.seamless) flags.push("--seamless");
+    if (el("opt-pixel").checked && !def.pixel) flags.push("--pixel-art");
+    if (!el("opt-bg").checked && def.bg) flags.push("--no-bg-remove");
+
+    const cli = `imagine-forge generate "${subj.replace(/"/g, '\\"')}" \\\n  --preset ${currentPreset} --sizes ${def.sizes}${flags.length ? " " + flags.join(" ") : ""} --out ./assets`;
+    el("compiled-cli").textContent = cli;
+  }
+
+  function runPipeline() {
+    const tol = Number(el("sl-tol").value);
+    const feather = Number(el("sl-feather").value);
+    const normStr = Number(el("sl-norm").value);
+    const levels = Number(el("sl-colors").value);
+    const doBg = el("opt-bg").checked;
+    const doSeamless = el("opt-seamless").checked;
+    const doPixel = el("opt-pixel").checked;
+
+    el("val-tol").textContent = tol;
+    el("val-feather").textContent = feather;
+    el("val-norm").textContent = normStr.toFixed(1);
+    el("val-colors").textContent = levels;
+
+    procCtx.clearRect(0, 0, SIZE, SIZE);
+    procCtx.drawImage(srcCanvas, 0, 0, SIZE, SIZE);
+    const imgData = procCtx.getImageData(0, 0, SIZE, SIZE);
+
+    if (doBg) applyFloodfillCutout(imgData, tol, feather);
+    if (doSeamless) applySeamlessBlend(imgData);
+    procCtx.putImageData(imgData, 0, 0);
+
+    if (doPixel) applyPixelQuantize(procCanvas, levels);
+
+    const finalData = procCtx.getImageData(0, 0, SIZE, SIZE);
+    computePBRMaps(finalData, normStr, doSeamless);
+
+    // Metrics
+    let transparentPx = 0;
+    for (let i = 3; i < finalData.data.length; i += 4) {
+      if (finalData.data[i] < 16) transparentPx++;
+    }
+    const alphaPct = Math.round((transparentPx / (SIZE * SIZE)) * 100);
+    el("hud-alpha").textContent = `${alphaPct}%`;
+
+    let seamDiff = 0;
+    const fd = finalData.data;
+    for (let y = 0; y < SIZE; y++) {
+      const l = (y * SIZE) * 4;
+      const r = (y * SIZE + SIZE - 1) * 4;
+      seamDiff += (Math.abs(fd[l] - fd[r]) + Math.abs(fd[l + 1] - fd[r + 1]) + Math.abs(fd[l + 2] - fd[r + 2])) / 3;
+    }
+    el("hud-seam").textContent = (seamDiff / SIZE).toFixed(1);
+    el("hud-size").textContent = doPixel ? "64×64 (upscaled preview)" : "512×512";
+
+    renderPreview();
+    updatePromptAndCLI();
+  }
+
+  function renderPreview() {
+    previewCtx.clearRect(0, 0, SIZE, SIZE);
+    previewCanvas.style.imageRendering = el("opt-pixel").checked ? "pixelated" : "auto";
+
+    if (currentView === "processed") {
+      previewCtx.drawImage(procCanvas, 0, 0);
+      el("hud-mode").textContent = "Mode: Processed Albedo / Transparent Cutout";
+    } else if (currentView === "tile3x3") {
+      const tile = SIZE / 3;
+      for (let ty = 0; ty < 3; ty++) {
+        for (let tx = 0; tx < 3; tx++) {
+          previewCtx.drawImage(procCanvas, tx * tile, ty * tile, tile, tile);
+        }
+      }
+      el("hud-mode").textContent = "Mode: 3×3 Live Seamless Tile Inspector";
+    } else if (currentView === "normal") {
+      previewCtx.drawImage(normCanvas, 0, 0);
+      el("hud-mode").textContent = "Mode: Tangent-Space Normal Map (Sobel)";
+    } else if (currentView === "roughness") {
+      previewCtx.drawImage(roughCanvas, 0, 0);
+      el("hud-mode").textContent = "Mode: PBR Roughness Map";
+    } else {
+      previewCtx.drawImage(srcCanvas, 0, 0);
+      el("hud-mode").textContent = "Mode: Unprocessed Original Input";
+    }
+  }
+
+  function setView(view) {
+    currentView = view;
+    document.querySelectorAll(".view-tab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.view === view);
+    });
+    renderPreview();
+  }
+
+  function applyPreset(key) {
+    currentPreset = key;
+    const def = PRESET_DEFS[key];
+    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.toggle("active", b.dataset.preset === key));
+    document.querySelectorAll(".chip-btn").forEach((b) => b.classList.toggle("active", b.dataset.sample === def.sample));
+    el("preset-engine").textContent = def.engine;
+    el("subject-input").value = def.subject;
+    el("opt-bg").checked = def.bg;
+    el("opt-seamless").checked = def.seamless;
+    el("opt-pixel").checked = def.pixel;
+    renderSample(def.sample);
+    setView(def.view);
+    runPipeline();
+  }
+
+  // ---------- Event Wiring ----------
+  document.querySelectorAll(".preset-btn").forEach((b) => b.addEventListener("click", () => applyPreset(b.dataset.preset)));
+  document.querySelectorAll(".chip-btn").forEach((b) =>
+    b.addEventListener("click", () => {
+      document.querySelectorAll(".chip-btn").forEach((x) => x.classList.toggle("active", x === b));
+      renderSample(b.dataset.sample);
+      runPipeline();
+    })
+  );
+  document.querySelectorAll(".view-tab").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+
+  ["opt-bg", "opt-seamless", "opt-pixel", "sl-tol", "sl-feather", "sl-norm", "sl-colors"].forEach((id) => {
+    el(id).addEventListener("input", runPipeline);
+  });
+  el("subject-input").addEventListener("input", updatePromptAndCLI);
+
+  // Local image upload & drag-drop
+  const dropZone = el("drop-zone");
+  const fileInput = el("file-input");
+  const loadImageFile = (file) => {
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        srcCtx.clearRect(0, 0, SIZE, SIZE);
+        srcCtx.fillStyle = "#FFFFFF";
+        srcCtx.fillRect(0, 0, SIZE, SIZE);
+        const scale = Math.min(SIZE / img.width, SIZE / img.height);
+        const nw = img.width * scale, nh = img.height * scale;
+        srcCtx.drawImage(img, (SIZE - nw) / 2, (SIZE - nh) / 2, nw, nh);
+        el("api-status").textContent = `Loaded local file: ${file.name} (${img.width}×${img.height})`;
+        runPipeline();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  dropZone.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", (e) => loadImageFile(e.target.files[0]));
+  dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+  dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("dragover");
+    loadImageFile(e.dataTransfer.files[0]);
+  });
+
+  // BYOK Live xAI Imagine 2.0 Generate
+  el("gen-btn").addEventListener("click", async () => {
+    const key = el("api-key-input").value.trim();
+    if (!key) {
+      el("api-status").textContent = "Enter your XAI_API_KEY to call grok-imagine-image-2.0 live, or copy the CLI command below.";
+      return;
+    }
+    const prompt = el("compiled-prompt").textContent;
+    el("api-status").textContent = "Calling xAI grok-imagine-image-2.0...";
+    el("gen-btn").disabled = true;
+    try {
+      const resp = await fetch("https://api.x.ai/v1/images/generations", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "grok-imagine-image-2.0",
+          prompt,
+          aspect_ratio: "1:1",
+          resolution: "1k",
+          response_format: "b64_json",
+          n: 1,
+        }),
+      });
+      const json = await resp.json();
+      if (!resp.ok) throw new Error(json?.error?.message || `HTTP ${resp.status}`);
+      const b64 = json?.data?.[0]?.b64_json;
+      if (!b64) throw new Error("No b64_json returned.");
+      const img = new Image();
+      img.onload = () => {
+        srcCtx.clearRect(0, 0, SIZE, SIZE);
+        srcCtx.drawImage(img, 0, 0, SIZE, SIZE);
+        el("api-status").textContent = "Generated with grok-imagine-image-2.0 — pipeline applied!";
+        runPipeline();
+      };
+      img.src = `data:image/png;base64,${b64}`;
+    } catch (err) {
+      el("api-status").textContent = `Browser request blocked or failed (${err.message}). Run the CLI command below locally instead.`;
+    } finally {
+      el("gen-btn").disabled = false;
+    }
+  });
+
+  // Downloads & Copy
+  const downloadCanvas = (canvas, filename) => {
+    const a = document.createElement("a");
+    a.download = filename;
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  };
+  el("dl-main").addEventListener("click", () => downloadCanvas(procCanvas, `${currentPreset}_albedo.png`));
+  el("dl-normal").addEventListener("click", () => downloadCanvas(normCanvas, `${currentPreset}_normal.png`));
+  el("dl-rough").addEventListener("click", () => downloadCanvas(roughCanvas, `${currentPreset}_roughness.png`));
+
+  const wireCopy = (btnId, srcId) => {
+    el(btnId).addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(el(srcId).textContent);
+        const orig = el(btnId).textContent;
+        el(btnId).textContent = "Copied!";
+        setTimeout(() => (el(btnId).textContent = orig), 1200);
+      } catch {}
+    });
+  };
+  wireCopy("copy-prompt", "compiled-prompt");
+  wireCopy("copy-cli", "compiled-cli");
+
+  // Init default preset
+  applyPreset("roblox-icon");
+})();
+</script>
+</body>
+</html>
